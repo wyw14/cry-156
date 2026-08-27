@@ -32,10 +32,13 @@ func (m *Mixer) Mix(ctx context.Context, request BlendRequest) (Batch, error) {
 	if err := m.admission.Acquire(ctx, weight); err != nil {
 		return Batch{}, err
 	}
+	// Release on every return path so a rejected blend cannot strand pump
+	// capacity. Acquire has already reserved the weight, so even a validation
+	// failure must give it back or subsequent legitimate mixes block forever.
+	defer m.admission.Release(weight)
 	if err := m.validator.Validate(request); err != nil {
 		return Batch{}, err
 	}
-	defer m.admission.Release(weight)
 	if request.FlowLPM <= 0 {
 		return Batch{}, errors.New("flow must be positive")
 	}
