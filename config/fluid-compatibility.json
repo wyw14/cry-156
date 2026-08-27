@@ -1,0 +1,30 @@
+[
+  {
+    "fluid_type": "TYPE_IV",
+    "precipitation": "none",
+    "minimum_percent": 25,
+    "maximum_percent": 75,
+    "minimum_temp_c": -35
+  },
+  {
+    "fluid_type": "TYPE_IV",
+    "precipitation": "snow",
+    "minimum_percent": 40,
+    "maximum_percent": 70,
+    "minimum_temp_c": -30
+  },
+  {
+    "fluid_type": "TYPE_IV",
+    "precipitation": "wet_snow",
+    "minimum_percent": 50,
+    "maximum_percent": 75,
+    "minimum_temp_c": -20
+  },
+  {
+    "fluid_type": "TYPE_IV",
+    "precipitation": "freezing_rain",
+    "minimum_percent": 60,
+    "maximum_percent": 75,
+    "minimum_temp_c": -15
+  }
+]
