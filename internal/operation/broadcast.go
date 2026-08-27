@@ -55,11 +55,25 @@ func (b *Broadcaster) remove(id uint64) {
 	b.mu.Unlock()
 }
 
+// Publish fans an operation update out to every subscriber.
+//
+// The send is non-blocking on purpose: a slow consumer (e.g. a bay screen
+// streaming /api/operations/stream over a poor network that cannot drain its
+// buffer) must never be allowed to stall the control plane. State transitions
+// such as an emergency stop route through Store.Update -> Publish, so a
+// blocking send here would delay device control until the lagging subscriber
+// caught up. The store holds the authoritative state; a dropped notification is
+// recovered by the next publish, the SSE heartbeat, or the polling clients.
 func (b *Broadcaster) Publish(operation model.Operation) {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	for _, entry := range b.subscribers {
-		entry.channel <- operation.Clone()
+		select {
+		case entry.channel <- operation.Clone():
+		default:
+			// Subscriber buffer is full; drop this update rather than block
+			// the publisher and every pending state transition behind it.
+		}
 	}
 }
 
